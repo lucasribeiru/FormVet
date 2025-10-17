@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário de Pesquisa: Brucelose e Tuberculose</title>
+    <!-- Tailwind CSS para estilização -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para criar gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Fonte Inter do Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .empty-row td { text-align: center; padding: 2rem; color: #9ca3af; }
+        .question-group { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #e5e7eb; }
+        .question-group:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0;}
+        .radio-label { display: flex; align-items: center; margin-right: 1.5rem; cursor: pointer; }
+        .radio-label input { margin-right: 0.5rem; }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Container Principal -->
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-gray-700">Pesquisa de Percepção</h1>
+            <p class="text-lg text-gray-500 mt-2">Brucelose e Tuberculose de origem animal</p>
+        </header>
+
+        <!-- Tela de Seleção Inicial -->
+        <div id="selection-screen" class="text-center bg-white p-12 rounded-2xl shadow-lg border border-gray-200 max-w-3xl mx-auto">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-800">Identificação</h2>
+            <p class="text-gray-600 mb-8">Para começar, por favor, nos informe se você é um profissional da área da saúde.</p>
+            <div class="flex justify-center gap-6">
+                <button id="btn-health-pro" class="bg-blue-600 text-white font-bold py-3 px-10 rounded-lg hover:bg-blue-700 transition-transform transform hover:scale-105">Sim, sou profissional da saúde</button>
+                <button id="btn-general-public" class="bg-gray-700 text-white font-bold py-3 px-10 rounded-lg hover:bg-gray-800 transition-transform transform hover:scale-105">Não sou profissional da saúde</button>
+            </div>
+        </div>
+
+        <!-- Conteúdo Principal (Formulários e Gráficos) - Inicialmente Oculto -->
+        <div id="main-content" class="hidden">
+             <button id="back-to-selection" class="mb-6 bg-gray-200 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 transition">&larr; Voltar</button>
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <!-- Coluna Esquerda: Formulários -->
+                <div class="lg:col-span-2 bg-white p-8 rounded-2xl shadow-lg border border-gray-200">
+                    <!-- Formulário para Profissionais da Saúde (Oculto) -->
+                    <form id="health-form" class="hidden">
+                        <h2 class="text-2xl font-semibold mb-6 text-gray-800">Formulário: Profissionais da Saúde</h2>
+                        <div class="space-y-6">
+                            <div class="question-group">
+                                <label class="block text-sm font-medium text-gray-700">Nome Completo</label>
+                                <input type="text" name="name" required class="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Seu nome">
+                            </div>
+                            <div class="question-group">
+                                <label class="block text-sm font-medium text-gray-700">Profissão</label>
+                                <input type="text" name="profession" required class="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Sua profissão">
+                            </div>
+                             <div class="question-group">
+                                <p class="text-sm font-medium text-gray-700 mb-2">Você já atendeu casos humanos de Brucelose ou Tuberculose com possível origem animal?</p>
+                                <div class="flex"><label class="radio-label"><input type="radio" name="q1_health" value="Sim" required>Sim</label><label class="radio-label"><input type="radio" name="q1_health" value="Não">Não</label></div>
+                            </div>
+                            <div class="question-group">
+                                <p class="text-sm font-medium text-gray-700 mb-2">Você considera que o diagnóstico da Brucelose e Tuberculose humana de origem animal é um desafio na comunidade rural?</p>
+                                <div class="flex"><label class="radio-label"><input type="radio" name="q2_health" value="Sim" required>Sim</label><label class="radio-label"><input type="radio" name="q2_health" value="Não">Não</label></div>
+                            </div>
+                             <div class="question-group">
+                                <p class="text-sm font-medium text-gray-700 mb-2">Você acredita que os produtores rurais têm conhecimento adequado sobre a prevenção?</p>
+                                <div class="flex"><label class="radio-label"><input type="radio" name="q3_health" value="Sim" required>Sim</label><label class="radio-label"><input type="radio" name="q3_health" value="Não">Não</label></div>
+                            </div>
+                            <div class="question-group">
+                                <p class="text-sm font-medium text-gray-700 mb-2">Você considera as campanhas de saúde animal existentes eficazes na prevenção?</p>
+                                <div class="flex"><label class="radio-label"><input type="radio" name="q4_health" value="Sim" required>Sim</label><label class="radio-label"><input type="radio" name="q4_health" value="Não">Não</label></div>
+                            </div>
+                             <div class="question-group">
+                                <p class="text-sm font-medium text-gray-700 mb-2">Você acredita que a colaboração entre saúde humana e animal é suficiente para controlar essas zoonoses?</p>
+                                <div class="flex"><label class="radio-label"><input type="radio" name="q5_health" value="Sim" required>Sim</label><label class="radio-label"><input type="radio" name="q5_health" value="Não">Não</label></div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Comentários, críticas ou sugestões:</label>
+                                <textarea name="comment" class="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="mt-6 w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700">Enviar Resposta</button>
+                    </form>
+                    <!-- Formulário para Público Geral (Oculto) -->
+                    <form id="general-form" class="hidden">
+                        <h2 class="text-2xl font-semibold mb-6 text-gray-800">Formulário: Público Geral</h2>
+                        <div class="space-y-6">
+                             <div class="question-group">
+                                <label class="block text-sm font-medium text-gray-700">Nome</label>
+                                <input type="text" name="name" required class="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Seu nome">
+                            </div>
+                            <div class="question-group">
+                                <label class="block text-sm font-medium text-gray-700">Profissão</label>
+                                <input type="text" name="profession" required class="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Sua profissão">
+                            </div>
+                             <div class="question-group">
+                                <p class="text-sm font-medium text-gray-700 mb-2">Você já ouviu falar em Brucelose ou Tuberculose em Animais?</p>
+                                <div class="flex"><label class="radio-label"><input type="radio" name="q1_general" value="Sim" required>Sim</label><label class="radio-label"><input type="radio" name="q1_general" value="Não">Não</label></div>
+                            </div>
+                            <div class="question-group">
+                                <p class="text-sm font-medium text-gray-700 mb-2">Você sabia que essas doenças podem ser transmitidas para humanos?</p>
+                                <div class="flex"><label class="radio-label"><input type="radio" name="q2_general" value="Sim" required>Sim</label><label class="radio-label"><input type="radio" name="q2_general" value="Não">Não</label></div>
+                            </div>
+                             <div class="question-group">
+                                <p class="text-sm font-medium text-gray-700 mb-2">Você consome leite cru (não pasteurizado/fervido) ou produtos lácteos feitos de leite cru?</p>
+                                <div class="flex"><label class="radio-label"><input type="radio" name="q3_general" value="Sim" required>Sim</label><label class="radio-label"><input type="radio" name="q3_general" value="Não">Não</label></div>
+                            </div>
+                             <div class="question-group">
+                                <p class="text-sm font-medium text-gray-700 mb-2">Você sabia que a pasteurização do leite ajuda a prevenir doenças como a Brucelose e a Tuberculose?</p>
+                                <div class="flex"><label class="radio-label"><input type="radio" name="q4_general" value="Sim" required>Sim</label><label class="radio-label"><input type="radio" name="q4_general" value="Não">Não</label></div>
+                            </div>
+                            <div class="question-group">
+                                <p class="text-sm font-medium text-gray-700 mb-2">Você acha importante a comunidade ser informada sobre doenças de animais que afetam humanos?</p>
+                                <div class="flex"><label class="radio-label"><input type="radio" name="q5_general" value="Sim" required>Sim</label><label class="radio-label"><input type="radio" name="q5_general" value="Não">Não</label></div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Comentários, críticas ou sugestões:</label>
+                                <textarea name="comment" class="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="mt-6 w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700">Enviar Resposta</button>
+                    </form>
+                </div>
+
+                <!-- Coluna Direita: Gráfico e Dados -->
+                <div class="lg:col-span-3 space-y-8">
+                    <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-200">
+                        <div class="flex flex-col sm:flex-row justify-between sm:items-center mb-4 gap-4">
+                            <h2 class="text-2xl font-semibold text-gray-800">Visualização dos Dados</h2>
+                            <select id="chart-selector" class="w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-lg bg-white">
+                                <!-- Opções preenchidas via JS -->
+                            </select>
+                        </div>
+                        <div class="h-80 flex items-center justify-center">
+                            <canvas id="data-chart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-200">
+                        <h2 class="text-2xl font-semibold text-gray-800 mb-4">Análise Inteligente</h2>
+                        <p class="text-gray-600 mb-6">Use a IA do Gemini para gerar um resumo e insights a partir dos dados coletados. É necessário ter pelo menos 3 respostas.</p>
+                        <button id="gemini-analysis-btn" class="w-full bg-gradient-to-r from-purple-500 to-indigo-600 text-white font-bold py-3 px-5 rounded-lg hover:from-purple-600 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                           ✨ Gerar Análise com IA
+                        </button>
+                    </div>
+
+                    <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-200">
+                        <div class="flex flex-col sm:flex-row justify-between sm:items-center mb-4 gap-4">
+                             <h2 class="text-2xl font-semibold text-gray-800">Respostas Recebidas</h2>
+                             <button id="export-csv" class="bg-green-600 text-white font-bold py-2 px-5 rounded-lg hover:bg-green-700 disabled:bg-gray-400" disabled>Exportar para CSV</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full bg-white">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">Nome</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">Profissão</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">Tipo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="data-table-body" class="divide-y divide-gray-200">
+                                    <tr id="empty-row" class="empty-row"><td colspan="3">Nenhuma resposta recebida.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="analysis-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Análise Gerada por IA</h2>
+                <button id="close-modal-btn" class="text-gray-500 hover:text-gray-800 text-3xl">&times;</button>
+            </div>
+            <div id="analysis-content" class="prose max-w-none">
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Importações do Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-analytics.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        
+        // --- CONFIGURAÇÃO LOCAL DO FIREBASE (PARA USO FORA DO CANVAS) ---
+        // Se você estiver executando este arquivo localmente no VS Code,
+        // crie seu próprio projeto no Firebase (https://console.firebase.google.com/)
+        // e cole suas credenciais de configuração do SDK aqui.
+        const useLocalConfig = typeof __firebase_config === 'undefined';
+
+    const FirebaseConfig = {
+    // Your web app's Firebase configuration
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    apiKey: "AIzaSyCpZA8-PYE65vFYN4XfNDDDXDhfsTdA-eo",
+    authDomain: "formvet-ce6ce.firebaseapp.com",
+    projectId: "formvet-ce6ce",
+    storageBucket: "formvet-ce6ce.firebasestorage.app",
+    messagingSenderId: "459632330401",
+    appId: "1:459632330401:web:d2e1fc9b4dd08b490f52e0",
+    measurementId: "G-6ZBZYZPR1J"
+};
+
+        // Initialize Firebase
+    const app = initializeApp(FirebaseConfig);
+    const analytics = getAnalytics(app);
+        const localAppId = 'local-survey-app'; // Dê um ID único para seu app local
+
+        // --- MAPEAMENTO DAS PERGUNTAS PARA O GRÁFICO ---
+        const questionMapping = {
+            'respondent_type': 'Tipo de Respondente',
+            'q1_health': 'Atendeu casos de zoonoses (Profissionais)',
+            'q2_health': 'Diagnóstico é desafio (Profissionais)',
+            'q3_health': 'Produtores têm conhecimento (Profissionais)',
+            'q4_health': 'Campanhas são eficazes (Profissionais)',
+            'q5_health': 'Colaboração é suficiente (Profissionais)',
+            'q1_general': 'Ouviu falar das doenças (Público)',
+            'q2_general': 'Sabe da transmissão (Público)',
+            'q3_general': 'Consome leite cru (Público)',
+            'q4_general': 'Sabe da pasteurização (Público)',
+            'q5_general': 'Acha importante informar (Público)',
+        };
+
+        // --- ELEMENTOS DO DOM ---
+        const selectionScreen = document.getElementById('selection-screen');
+        const mainContent = document.getElementById('main-content');
+        const healthForm = document.getElementById('health-form');
+        const generalForm = document.getElementById('general-form');
+        const chartSelector = document.getElementById('chart-selector');
+        const exportButton = document.getElementById('export-csv');
+        const tableBody = document.getElementById('data-table-body');
+        const emptyRow = document.getElementById('empty-row');
+        const chartCanvas = document.getElementById('data-chart').getContext('2d');
+        const geminiButton = document.getElementById('gemini-analysis-btn');
+        const analysisModal = document.getElementById('analysis-modal');
+        const closeModalButton = document.getElementById('close-modal-btn');
+        const analysisContent = document.getElementById('analysis-content');
+
+        let localFormData = []; // Armazena os dados localmente para a UI
+        let dataChart;
+        let db; // Instância do Firestore
+
+        // --- FUNÇÕES DE NAVEGAÇÃO ---
+        function showForm(formType) {
+            selectionScreen.classList.add('hidden');
+            mainContent.classList.remove('hidden');
+            if (formType === 'health') {
+                healthForm.classList.remove('hidden');
+                generalForm.classList.add('hidden');
+            } else {
+                generalForm.classList.remove('hidden');
+                healthForm.classList.add('hidden');
+            }
+        }
+
+        function showSelectionScreen() {
+            mainContent.classList.add('hidden');
+            healthForm.classList.add('hidden');
+            generalForm.classList.add('hidden');
+            selectionScreen.classList.remove('hidden');
+        }
+
+        // --- FUNÇÕES DE DADOS E UI ---
+        function populateChartSelector() {
+            chartSelector.innerHTML = '';
+            for (const key in questionMapping) {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = questionMapping[key];
+                chartSelector.appendChild(option);
+            }
+        }
+
+        function updateTable() {
+            tableBody.innerHTML = '';
+            if (localFormData.length === 0) {
+                tableBody.appendChild(emptyRow);
+                exportButton.disabled = true;
+                geminiButton.disabled = true;
+            } else {
+                localFormData.forEach(entry => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-gray-50';
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${entry.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${entry.profession}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${entry.respondent_type}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                exportButton.disabled = false;
+                geminiButton.disabled = localFormData.length < 3;
+            }
+        }
+
+        function updateChart() {
+            if (dataChart) dataChart.destroy();
+            const selectedQuestion = chartSelector.value;
+            let labels, data, chartLabel;
+
+            if (selectedQuestion === 'respondent_type') {
+                const counts = localFormData.reduce((acc, entry) => {
+                    acc[entry.respondent_type] = (acc[entry.respondent_type] || 0) + 1;
+                    return acc;
+                }, {});
+                labels = Object.keys(counts);
+                data = Object.values(counts);
+                chartLabel = 'Tipo de Respondente';
+            } else {
+                const isHealthQuestion = selectedQuestion.includes('_health');
+                const respondentType = isHealthQuestion ? 'Profissional da Saúde' : 'Público Geral';
+                const filteredData = localFormData.filter(entry => entry.respondent_type === respondentType && entry[selectedQuestion]);
+                
+                const counts = filteredData.reduce((acc, entry) => {
+                    const answer = entry[selectedQuestion];
+                    acc[answer] = (acc[answer] || 0) + 1;
+                    return acc;
+                }, {});
+                labels = ['Sim', 'Não'];
+                data = [counts['Sim'] || 0, counts['Não'] || 0];
+                chartLabel = questionMapping[selectedQuestion];
+            }
+            
+            dataChart = new Chart(chartCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: chartLabel,
+                        data: data,
+                        backgroundColor: ['rgba(59, 130, 246, 0.8)', 'rgba(239, 68, 68, 0.8)', 'rgba(34, 197, 94, 0.8)'],
+                        borderColor: ['rgba(59, 130, 246, 1)', 'rgba(239, 68, 68, 1)', 'rgba(34, 197, 94, 1)'],
+                        borderWidth: 1
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
+            });
+        }
+        
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const data = new FormData(form);
+            const entry = {};
+            for (let [key, value] of data.entries()) entry[key] = value;
+            entry.respondent_type = form.id === 'health-form' ? 'Profissional da Saúde' : 'Público Geral';
+            
+            try {
+                const appId = useLocalConfig ? localAppId : (typeof __app_id !== 'undefined' ? __app_id : 'default-app-id');
+                const collectionPath = `/artifacts/${appId}/public/data/survey_responses`;
+                await addDoc(collection(db, collectionPath), entry);
+                form.reset();
+                alert('Obrigado por sua resposta!');
+            } catch (error) {
+                console.error("Error adding document: ", error);
+                alert("Ocorreu um erro ao enviar sua resposta. Tente novamente.");
+            }
+        }
+
+        function exportToCSV() {
+            if (localFormData.length === 0) return;
+            const headers = ['Tipo', 'Nome', 'Profissao', 'Comentario', 'AtendeuCasos', 'DiagnosticoDesafio', 'ProdutoresConhecimento', 'CampanhasEficazes', 'ColaboracaoSuficiente', 'OuviuFalar', 'SabeTransmissao', 'ConsomeLeiteCru', 'SabePasteurizacao', 'AchaImportanteInformar'];
+            const csvRows = [headers.join(',')];
+            for (const entry of localFormData) {
+                const isHealth = entry.respondent_type === 'Profissional da Saúde';
+                const row = [entry.respondent_type, `"${entry.name || ''}"`, `"${entry.profession || ''}"`, `"${(entry.comment || '').replace(/"/g, '""')}"`, isHealth ? entry.q1_health || '' : '', isHealth ? entry.q2_health || '' : '', isHealth ? entry.q3_health || '' : '', isHealth ? entry.q4_health || '' : '', isHealth ? entry.q5_health || '' : '', !isHealth ? entry.q1_general || '' : '', !isHealth ? entry.q2_general || '' : '', !isHealth ? entry.q3_general || '' : '', !isHealth ? entry.q4_general || '' : '', !isHealth ? entry.q5_general || '' : ''];
+                csvRows.push(row.join(','));
+            }
+            const csvString = csvRows.join('\n');
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', 'pesquisa_dados.csv');
+            a.click();
+        }
+
+        function simpleMarkdownToHtml(text) {
+             return text
+                .replace(/^# (.*$)/gim, '<h2 class="text-xl font-bold mb-2">$1</h2>')
+                .replace(/^### (.*$)/gim, '<h3 class="text-lg font-semibold mb-2">$1</h3>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/^- (.*$)/gim, '<li class="ml-4 mb-1">$1</li>')
+                .replace(/\n/g, '<br>');
+        }
+
+        async function generateAnalysis() {
+            geminiButton.disabled = true;
+            geminiButton.innerHTML = '<div class="loader mx-auto"></div>';
+
+            const systemPrompt = "Você é um analista de saúde pública especializado em zoonoses. Sua tarefa é analisar os resultados de uma pesquisa de percepção e fornecer um resumo conciso e perspicaz. Identifique os pontos-chave, as lacunas de conhecimento e os desafios mencionados pelos respondentes. A resposta deve ser em português do Brasil, formatada em markdown com cabeçalhos, listas e negrito para clareza.";
+
+            const userQuery = `Analise os seguintes dados de uma pesquisa sobre a percepção da Brucelose e Tuberculose de origem animal. A pesquisa foi dividida entre 'Profissionais da Saúde' e 'Público Geral'.
+
+            **Dados Coletados (${localFormData.length} respostas):**
+            ${JSON.stringify(localFormData, null, 2)}
+
+            **Sua Tarefa:**
+            Com base nos dados acima, forneça uma análise que inclua:
+            1.  **Resumo Geral:** Um parágrafo resumindo a percepção geral combinada dos dois grupos.
+            2.  **Principais Descobertas (Público Geral):** Quais são as maiores lacunas de conhecimento ou comportamentos de risco identificados neste grupo?
+            3.  **Principais Descobertas (Profissionais da Saúde):** Quais são os maiores desafios ou preocupações apontados por este grupo?
+            4.  **Análise dos Comentários:** Se houver comentários, resuma os temas recorrentes.
+            5.  **Recomendações:** Sugira 2-3 ações ou pontos de foco com base na sua análise.`;
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = { contents: [{ parts: [{ text: userQuery }] }], systemInstruction: { parts: [{ text: systemPrompt }] } };
+
+            try {
+                const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+                const result = await response.json();
+                const analysisText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (analysisText) {
+                    analysisContent.innerHTML = simpleMarkdownToHtml(analysisText);
+                } else {
+                    analysisContent.innerHTML = '<p class="text-red-500">Não foi possível gerar a análise. A resposta da IA estava vazia.</p>';
+                }
+            } catch (error) {
+                console.error("Error calling Gemini API:", error);
+                analysisContent.innerHTML = `<p class="text-red-500">Ocorreu um erro ao gerar a análise: ${error.message}</p>`;
+            } finally {
+                analysisModal.classList.remove('hidden');
+                analysisModal.classList.add('flex');
+                geminiButton.disabled = false;
+                geminiButton.innerHTML = '✨ Gerar Análise com IA';
+            }
+        }
+        
+        // --- EVENT LISTENERS ---
+        document.getElementById('btn-health-pro').addEventListener('click', () => showForm('health'));
+        document.getElementById('btn-general-public').addEventListener('click', () => showForm('general'));
+        document.getElementById('back-to-selection').addEventListener('click', showSelectionScreen);
+        
+        healthForm.addEventListener('submit', handleFormSubmit);
+        generalForm.addEventListener('submit', handleFormSubmit);
+        
+        chartSelector.addEventListener('change', updateChart);
+        exportButton.addEventListener('click', exportToCSV);
+        geminiButton.addEventListener('click', generateAnalysis);
+
+        closeModalButton.addEventListener('click', () => {
+             analysisModal.classList.add('hidden');
+             analysisModal.classList.remove('flex');
+        });
+
+        // --- INICIALIZAÇÃO DO FIREBASE ---
+        async function initializeAppAndFirestore() {
+            try {
+                const firebaseConfig = useLocalConfig ? localFirebaseConfig : JSON.parse(__firebase_config);
+
+                // Validação para garantir que a configuração local foi preenchida
+                if (useLocalConfig && !firebaseConfig.apiKey) {
+                    alert("Configuração do Firebase não encontrada. Por favor, edite o arquivo HTML e adicione suas credenciais Firebase na variável 'localFirebaseConfig' para usar o banco de dados.");
+                    updateTable();
+                    updateChart();
+                    return; 
+                }
+                
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                const auth = getAuth(app);
+
+                if (!useLocalConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                const appId = useLocalConfig ? localAppId : (typeof __app_id !== 'undefined' ? __app_id : 'default-app-id');
+                const collectionPath = `/artifacts/${appId}/public/data/survey_responses`;
+                const q = query(collection(db, collectionPath));
+
+                // Listener em tempo real
+                onSnapshot(q, (querySnapshot) => {
+                    localFormData = [];
+                    querySnapshot.forEach((doc) => {
+                        localFormData.push(doc.data());
+                    });
+                    updateTable();
+                    updateChart();
+                });
+
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                alert("Não foi possível conectar ao banco de dados. Verifique a configuração do Firebase e as regras de segurança.");
+                updateTable();
+                updateChart();
+            }
+        }
+
+        // --- INICIALIZAÇÃO GERAL ---
+        populateChartSelector();
+        initializeAppAndFirestore();
+
+    </script>
+</body>
+</html>
+
